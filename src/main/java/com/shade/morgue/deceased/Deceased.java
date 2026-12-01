@@ -1,5 +1,6 @@
 package com.shade.morgue.deceased;
 
+import com.shade.morgue.common.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -10,7 +11,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-class Deceased {
+class Deceased extends BaseEntity {
 
     // TODO: Validate deceasedId uniqueness at database and service level
     // TODO: Add date of creation

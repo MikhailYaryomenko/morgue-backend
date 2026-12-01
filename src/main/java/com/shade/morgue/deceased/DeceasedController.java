@@ -17,12 +17,19 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/deceased")
 public class DeceasedController {
+
     private final DeceasedRepository deceasedRepository;
     private final DeceasedService deceasedService;
+    private final DeceasedMapper deceasedMapper;
 
-    private DeceasedController(DeceasedRepository deceasedRepository, DeceasedService deceasedService) {
+    private DeceasedController(
+            DeceasedRepository deceasedRepository,
+            DeceasedService deceasedService,
+            DeceasedMapper deceasedMapper
+    ) {
         this.deceasedRepository = deceasedRepository;
         this.deceasedService = deceasedService;
+        this.deceasedMapper = deceasedMapper;
     }
     
     @PostMapping
@@ -30,27 +37,15 @@ public class DeceasedController {
         Deceased deceased = new Deceased(request.deceasedId());
         Deceased savedDeceased = deceasedRepository.save(deceased);
 
-        DeceasedResponse response = new DeceasedResponse(
-                savedDeceased.getId(),
-                savedDeceased.getDeceasedId(),
-                savedDeceased.isDeletionRequested()
-        );
-
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(response);
+                .body(deceasedMapper.toResponse(savedDeceased));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<DeceasedResponse> findById(@PathVariable UUID id) {
         return deceasedRepository.findById(id)
-                .map(deceased -> ResponseEntity.ok(
-                        new DeceasedResponse(
-                                deceased.getId(),
-                                deceased.getDeceasedId(),
-                                deceased.isDeletionRequested()
-                        )
-                ))
+                .map(deceased -> ResponseEntity.ok(deceasedMapper.toResponse(deceased)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
@@ -60,13 +55,6 @@ public class DeceasedController {
             @RequestBody UpdateDeceasedRequest request
     ) {
         Deceased updatedDeceased = deceasedService.update(id, request);
-
-        DeceasedResponse response = new DeceasedResponse(
-                updatedDeceased.getId(),
-                updatedDeceased.getDeceasedId(),
-                updatedDeceased.isDeletionRequested()
-        );
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(deceasedMapper.toResponse(updatedDeceased));
     }
 }

@@ -9,6 +9,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
+import java.time.Instant;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -84,6 +86,34 @@ public class DeceasedControllerTests {
                     assert response != null;
                     assertThat(response.id()).isEqualTo(res.id());
                     assertThat(response.deletionRequested()).isEqualTo(true);
+                });
+    }
+
+    @Test
+    void shouldChangeLastModifiedAt() {
+        Deceased newDeceased = new Deceased("PT0003");
+
+        DeceasedResponse res = restTestClient.post()
+                .uri("/deceased")
+                .body(newDeceased)
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody(DeceasedResponse.class)
+                .returnResult()
+                .getResponseBody();
+
+        assertThat(res).isNotNull();
+        Instant initialLastModifiedAt = res.lastModifiedAt();
+
+        restTestClient.patch()
+                .uri("/deceased/{id}", res.id())
+                .body(new UpdateDeceasedRequest(null, true))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(DeceasedResponse.class)
+                .value(response -> {
+                    assert response != null;
+                    assertThat(response.lastModifiedAt()).isNotEqualTo(initialLastModifiedAt);
                 });
     }
 }
