@@ -1,4 +1,4 @@
-package com.shade.morgue.deceased;
+package com.shade.morgue.deceased.dto;
 
 public record CreateDeceasedRequest(String deceasedId) {
 }

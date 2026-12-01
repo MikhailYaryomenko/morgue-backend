@@ -1,5 +1,7 @@
 package com.shade.morgue.deceased;
 
+import com.shade.morgue.deceased.dto.DeceasedResponse;
+import com.shade.morgue.deceased.dto.UpdateDeceasedRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
@@ -70,10 +72,18 @@ public class DeceasedControllerTests {
                 .getResponseBody();
 
         assertThat(res).isNotNull();
+        assertThat(res.deletionRequested()).isEqualTo(false);
 
         restTestClient.patch()
                 .uri("/deceased/{id}", res.id())
+                .body(new UpdateDeceasedRequest(null, true))
                 .exchange()
-                .expectStatus().isOk();
+                .expectStatus().isOk()
+                .expectBody(DeceasedResponse.class)
+                .value(response -> {
+                    assert response != null;
+                    assertThat(response.id()).isEqualTo(res.id());
+                    assertThat(response.deletionRequested()).isEqualTo(true);
+                });
     }
 }

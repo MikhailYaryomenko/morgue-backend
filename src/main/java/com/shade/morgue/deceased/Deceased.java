@@ -51,6 +51,14 @@ class Deceased {
         return Objects.hash(this.id, this.deceasedId);
     }
 
+    public void setDeceasedId(String deceasedId) {
+        this.deceasedId = deceasedId;
+    }
+
+    public void setDeletionRequested(boolean deletionRequested) {
+        this.deletionRequested = deletionRequested;
+    }
+
     public boolean isDeletionRequested() {
         return deletionRequested;
     }

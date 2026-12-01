@@ -1,4 +1,4 @@
-package com.shade.morgue.deceased;
+package com.shade.morgue.deceased.dto;
 
 import java.util.UUID;
 
