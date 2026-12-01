@@ -12,6 +12,8 @@ import java.util.UUID;
 // TODO: Disallow duplicates of deceasedId
 // Only allow if all previous copies are requested for deletion
 
+// TODO: Implement pagination for lists rendering
+
 @RestController
 @RequestMapping("/deceased")
 public class DeceasedController {
