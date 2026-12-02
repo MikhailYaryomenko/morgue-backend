@@ -10,6 +10,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -116,4 +117,44 @@ public class DeceasedControllerTests {
                     assertThat(response.lastModifiedAt()).isNotEqualTo(initialLastModifiedAt);
                 });
     }
+
+    @Test
+    void shouldNotChangeCreatedAt() {
+        Deceased newDeceased = new Deceased("PT0004");
+
+        DeceasedResponse postResponse = restTestClient.post()
+                .uri("/deceased")
+                .body(newDeceased)
+                .exchange()
+                .expectStatus().isCreated()
+                .expectBody(DeceasedResponse.class)
+                .returnResult()
+                .getResponseBody();
+
+        assertThat(postResponse).isNotNull();
+
+        DeceasedResponse getResponse = restTestClient.get()
+                .uri("/deceased/{id}", postResponse.id())
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(DeceasedResponse.class)
+                .returnResult()
+                .getResponseBody();
+
+        assertThat(getResponse).isNotNull();
+
+        Instant initialCreatedAt = getResponse.createdAt();
+
+        restTestClient.patch()
+                .uri("/deceased/{id}", getResponse.id())
+                .body(new UpdateDeceasedRequest(null, true))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(DeceasedResponse.class)
+                .value(response -> {
+                    assert response != null;
+                    assertThat(response.createdAt()).isEqualTo(initialCreatedAt);
+                });
+    }
+
 }
