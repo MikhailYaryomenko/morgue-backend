@@ -14,7 +14,6 @@ import java.util.UUID;
 class Deceased extends BaseEntity {
 
     // TODO: Validate deceasedId uniqueness at database and service level
-    // TODO: Add date of creation
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
