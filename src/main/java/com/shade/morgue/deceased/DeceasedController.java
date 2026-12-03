@@ -49,6 +49,8 @@ public class DeceasedController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    // TODO: Add pagination method
+
     @PatchMapping("/{id}")
     public ResponseEntity<DeceasedResponse> updateDeceased(
             @PathVariable UUID id,
