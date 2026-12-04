@@ -1,5 +1,7 @@
 package com.shade.morgue.deceased;
 
+import com.jayway.jsonpath.DocumentContext;
+import com.jayway.jsonpath.JsonPath;
 import com.shade.morgue.deceased.dto.DeceasedResponse;
 import com.shade.morgue.deceased.dto.UpdateDeceasedRequest;
 import org.junit.jupiter.api.Test;
@@ -157,4 +159,19 @@ public class DeceasedControllerTests {
                 });
     }
 
+    @Test
+    void ShouldReturnAPageOfDeceased() {
+        restTestClient.get()
+                .uri("/deceased?page=0&size=4")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.content.length()").isEqualTo(4)
+                .jsonPath("$.totalElements").isEqualTo(4)
+                .jsonPath("$.totalPages").isEqualTo(1)
+                .jsonPath("$.number").isEqualTo(0)
+                .jsonPath("$.size").isEqualTo(4)
+                .jsonPath("$.first").isEqualTo(true)
+                .jsonPath("$.last").isEqualTo(true);
+    }
 }

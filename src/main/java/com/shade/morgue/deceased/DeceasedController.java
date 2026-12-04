@@ -3,10 +3,13 @@ package com.shade.morgue.deceased;
 import com.shade.morgue.deceased.dto.CreateDeceasedRequest;
 import com.shade.morgue.deceased.dto.DeceasedResponse;
 import com.shade.morgue.deceased.dto.UpdateDeceasedRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 // TODO: Disallow duplicates of deceasedId
@@ -49,7 +52,11 @@ public class DeceasedController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // TODO: Add pagination method
+    @GetMapping
+    public Page<DeceasedResponse> findAll(Pageable pageable) {
+        Page<Deceased> page = deceasedRepository.findAll(pageable);
+        return page.map(deceasedMapper::toResponse);
+    }
 
     @PatchMapping("/{id}")
     public ResponseEntity<DeceasedResponse> updateDeceased(
