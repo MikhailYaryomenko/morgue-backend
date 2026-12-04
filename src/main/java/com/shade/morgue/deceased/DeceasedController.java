@@ -9,13 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 // TODO: Disallow duplicates of deceasedId
 // Only allow if all previous copies are requested for deletion
-
-// TODO: Implement pagination for lists rendering
 
 @RestController
 @RequestMapping("/deceased")
