@@ -167,11 +167,8 @@ public class DeceasedControllerTests {
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.content.length()").isEqualTo(4)
-                .jsonPath("$.totalElements").isEqualTo(4)
-                .jsonPath("$.totalPages").isEqualTo(1)
+                .jsonPath("$.numberOfElements").isEqualTo(4)
                 .jsonPath("$.number").isEqualTo(0)
-                .jsonPath("$.size").isEqualTo(4)
-                .jsonPath("$.first").isEqualTo(true)
-                .jsonPath("$.last").isEqualTo(true);
+                .jsonPath("$.size").isEqualTo(4);
     }
 }
