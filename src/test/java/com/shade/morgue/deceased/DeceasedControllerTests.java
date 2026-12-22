@@ -1,27 +1,25 @@
 package com.shade.morgue.deceased;
 
-import com.jayway.jsonpath.DocumentContext;
-import com.jayway.jsonpath.JsonPath;
 import com.shade.morgue.deceased.dto.DeceasedResponse;
 import com.shade.morgue.deceased.dto.UpdateDeceasedRequest;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.shade.morgue.ApiTest;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureRestTestClient
-public class DeceasedControllerTests {
+public class DeceasedControllerTests extends ApiTest {
 
-    @Autowired
-    private RestTestClient restTestClient;
+    private String token;
+
+    @BeforeEach
+    void authenticate() {
+        token = login();
+    }
 
     @Test
     @DirtiesContext
@@ -30,6 +28,7 @@ public class DeceasedControllerTests {
 
         restTestClient.post()
                 .uri("/deceased")
+                .headers(headers -> headers.setBearerAuth(token))
                 .body(newDeceased)
                 .exchange()
                 .expectStatus().isCreated();
@@ -42,6 +41,7 @@ public class DeceasedControllerTests {
 
         DeceasedResponse res = restTestClient.post()
                 .uri("/deceased")
+                .headers(headers -> headers.setBearerAuth(token))
                 .body(newDeceased)
                 .exchange()
                 .expectStatus().isCreated()
@@ -53,6 +53,7 @@ public class DeceasedControllerTests {
 
         restTestClient.get()
                 .uri("/deceased/{id}", res.id())
+                .headers(headers -> headers.setBearerAuth(token))
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody(DeceasedResponse.class)
@@ -69,6 +70,7 @@ public class DeceasedControllerTests {
 
         DeceasedResponse res = restTestClient.post()
                 .uri("/deceased")
+                .headers(headers -> headers.setBearerAuth(token))
                 .body(newDeceased)
                 .exchange()
                 .expectStatus().isCreated()
@@ -81,6 +83,7 @@ public class DeceasedControllerTests {
 
         restTestClient.patch()
                 .uri("/deceased/{id}", res.id())
+                .headers(headers -> headers.setBearerAuth(token))
                 .body(new UpdateDeceasedRequest(null, true))
                 .exchange()
                 .expectStatus().isOk()
@@ -98,6 +101,7 @@ public class DeceasedControllerTests {
 
         DeceasedResponse res = restTestClient.post()
                 .uri("/deceased")
+                .headers(headers -> headers.setBearerAuth(token))
                 .body(newDeceased)
                 .exchange()
                 .expectStatus().isCreated()
@@ -110,6 +114,7 @@ public class DeceasedControllerTests {
 
         restTestClient.patch()
                 .uri("/deceased/{id}", res.id())
+                .headers(headers -> headers.setBearerAuth(token))
                 .body(new UpdateDeceasedRequest(null, true))
                 .exchange()
                 .expectStatus().isOk()
@@ -126,6 +131,7 @@ public class DeceasedControllerTests {
 
         DeceasedResponse postResponse = restTestClient.post()
                 .uri("/deceased")
+                .headers(headers -> headers.setBearerAuth(token))
                 .body(newDeceased)
                 .exchange()
                 .expectStatus().isCreated()
@@ -137,6 +143,7 @@ public class DeceasedControllerTests {
 
         DeceasedResponse getResponse = restTestClient.get()
                 .uri("/deceased/{id}", postResponse.id())
+                .headers(headers -> headers.setBearerAuth(token))
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody(DeceasedResponse.class)
@@ -149,6 +156,7 @@ public class DeceasedControllerTests {
 
         restTestClient.patch()
                 .uri("/deceased/{id}", getResponse.id())
+                .headers(headers -> headers.setBearerAuth(token))
                 .body(new UpdateDeceasedRequest(null, true))
                 .exchange()
                 .expectStatus().isOk()
@@ -163,6 +171,7 @@ public class DeceasedControllerTests {
     void ShouldReturnAPageOfDeceased() {
         restTestClient.get()
                 .uri("/deceased?page=0&size=4")
+                .headers(headers -> headers.setBearerAuth(token))
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()

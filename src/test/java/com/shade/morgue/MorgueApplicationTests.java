@@ -1,8 +1,8 @@
 package com.shade.morgue;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class MorgueApplicationTests {
+class MorgueApplicationTests extends ApiTest {
+    @Test
+    void contextLoads() {}
 }
