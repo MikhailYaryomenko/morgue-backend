@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.security.autoconfigure.SecurityProperties;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -44,9 +43,7 @@ public abstract class IntegrationTest {
         restTestClient = client.mutate()
                 .defaultCookie("JSESSIONID", sessionId)
                 .defaultHeader(csrf.headerName(), csrf.token())
-                .defaultHeaders(headers -> {
-                    headers.setBasicAuth(user.getName(), user.getPassword());
-                })
+                .defaultHeaders(headers -> headers.setBasicAuth(user.getName(), user.getPassword()))
                 .build();
     }
 }
