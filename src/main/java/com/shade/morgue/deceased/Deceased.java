@@ -13,8 +13,6 @@ import java.util.UUID;
 @Entity
 class Deceased extends BaseEntity {
 
-    // TODO: Validate deceasedId uniqueness at database and service level
-
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(nullable = false)
