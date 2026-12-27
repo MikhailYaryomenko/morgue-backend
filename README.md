@@ -1,24 +1,28 @@
 # Morgue backend
 
-Use Java 17. Run `./gradlew test` (Windows `gradlew.bat test`). Tests create a temporary RSA key and an isolated in-memory database.
+A Spring Boot REST API for creating, listing, and updating deceased records.
 
-## Local startup
+## Run locally
 
-Generate a PKCS#8 private key once outside the checkout. Keep it private and reuse it across restarts. In PowerShell with OpenSSL installed, run the following from the project root.
+Install JDK 17. From the project root, run the Gradle wrapper for your platform.
 
-```powershell
-$key = Join-Path $HOME "morgue-signing.pem"
-if (!(Test-Path $key)) { openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out $key }
-$env:MORGUE_JWT_KEY = ([uri]$key).AbsoluteUri
-$env:MORGUE_ADMIN_USERNAME = "admin"
-$env:MORGUE_ADMIN_PASSWORD = (Get-Credential -UserName admin -Message "Choose the first admin password").GetNetworkCredential().Password
-.\gradlew.bat bootRun
-```
+| Action | Windows PowerShell | Linux or macOS |
+| --- | --- | --- |
+| Start the API | `.\gradlew.bat bootRun` | `./gradlew bootRun` |
+| Run tests | `.\gradlew.bat test` | `./gradlew test` |
 
-Set MORGUE_JWT_KEY to a file URI, such as `file:///C:/Users/me/morgue-signing.pem`. Supply a strong password up to 72 UTF-8 bytes. The bootstrap settings create one BCrypt-backed administrator only when the users table is empty. The default H2 database is in memory, so each new process starts empty. With persistent storage, remove the bootstrap credentials after first startup. There is no public registration.
+The default H2 database runs in memory. Records are lost when the application stops.
+The API currently has no authentication. Keep it on a trusted development machine and use fictional records.
 
-## API
+## Try the API
 
-Send a JSON POST to `http://localhost:8080/api/auth/login` with fields `username` and `password`. Use the returned `accessToken` in the `Authorization: Bearer <accessToken>` header on requests to `/api/deceased` and its subpaths. Both ADMIN and EMPLOYEE have access to all existing record operations.
+With the application running, open [the first page of records](http://localhost:8080/api/deceased?page=0&size=10) in a browser.
 
-Tokens expire after 15 minutes. Sign in again to renew. Account changes do not revoke issued tokens immediately. Use HTTPS outside local development, restrict key access, and configure persistent storage and login rate limits before deployment.
+| Method | Path | Action |
+| --- | --- | --- |
+| GET | `/api/deceased` | List records with `page` (starting at 0) and `size` |
+| POST | `/api/deceased` | Create a record from JSON such as `{"deceasedId":"DEMO-001"}` |
+| GET | `/api/deceased/{id}` | Retrieve a record by UUID |
+| PATCH | `/api/deceased/{id}` | Update a record by UUID |
+
+Use the UUID returned in the response's `id` field for `{id}`. The `deceasedId` field is a separate identifier.
