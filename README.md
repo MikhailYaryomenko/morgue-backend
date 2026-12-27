@@ -23,6 +23,8 @@ With the application running, open [the first page of records](http://localhost:
 | GET | `/api/deceased` | List records with `page` (starting at 0) and `size` |
 | POST | `/api/deceased` | Create a record from JSON such as `{"deceasedId":"DEMO-001"}` |
 | GET | `/api/deceased/{id}` | Retrieve a record by UUID |
-| PATCH | `/api/deceased/{id}` | Update a record by UUID |
+| PATCH | `/api/deceased/{id}` | Update `deceasedId`, `deletionRequested`, or both |
 
 Use the UUID returned in the response's `id` field for `{id}`. The `deceasedId` field is a separate identifier.
+
+For example, send `{"deletionRequested":true}` as JSON in a PATCH request to flag a record for deletion. This leaves `deceasedId` unchanged.
